@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кто ты мне? — С Новым годом!</title>
+  <style>
+    /* Базовые сбросы и лёгкая типографика без тяжёлых эффектов */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: #0b2558;
+      color: #f4f9ff;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Простой и быстрый синий градиент без анимаций и blur */
+    .page-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(160deg, #07193d 0%, #0d2f70 55%, #134299 100%);
+      padding: 20px 16px;
+    }
+
+    .header, .footer {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: #c5dcff;
+    }
+
+    .footer {
+      justify-content: center;
+      text-align: center;
+      color: #9ec2f7;
+      padding-top: 12px;
+    }
+
+    /* Главная карточка с вопросом и кнопками */
+    .main-card {
+      width: 100%;
+      max-width: 720px;
+      margin: 24px auto;
+      background-color: #11367a;
+      border: 1px solid #386fd1;
+      border-radius: 24px;
+      padding: 32px 22px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(3, 12, 33, 0.45);
+    }
+
+    .badge-top {
+      display: inline-block;
+      background-color: #19489e;
+      border: 1px solid #4c84e6;
+      color: #dceaff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1.question {
+      margin: 0 0 10px;
+      font-size: clamp(32px, 7vw, 54px);
+      line-height: 1.15;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .subtitle {
+      margin: 0 auto 28px;
+      max-width: 500px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #cfe2ff;
+    }
+
+    /* Три кнопки выбора ответа */
+    .buttons-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .main-card {
+        padding: 44px 36px;
+      }
+      .buttons-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 112px;
+      padding: 18px 14px;
+      border-radius: 18px;
+      border: 1px solid #598ee8;
+      background-color: #174394;
+      color: #ffffff;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .choice-btn:hover {
+      background-color: #1e52b3;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.98);
+    }
+
+    .choice-btn:focus-visible {
+      outline: 3px solid #7cc4ff;
+      outline-offset: 2px;
+    }
+
+    .choice-title {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .choice-hint {
+      font-size: 13px;
+      color: #c8defe;
+    }
+
+    /* Отдельные модальные окна (без backdrop-filter для высокой скорости) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(3, 10, 26, 0.82);
+      padding: 16px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-window {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      border-radius: 22px;
+      padding: 26px 22px;
+      color: #f5f9ff;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 600px) {
+      .modal-window {
+        padding: 32px 30px;
+      }
+    }
+
+    /* Уникальные цветовые стили каждого из трёх окон */
+    .modal-dad {
+      background-color: #0f2c66;
+      border: 2px solid #4f86f7;
+    }
+
+    .modal-mom {
+      background-color: #123b7a;
+      border: 2px solid #5ec2f7;
+    }
+
+    .modal-sister {
+      background-color: #0e3d6b;
+      border: 2px solid #4de2e8;
+    }
+
+    .modal-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .modal-dad .modal-tag {
+      background-color: #1d4699;
+      color: #cfe0ff;
+    }
+
+    .modal-mom .modal-tag {
+      background-color: #1d579e;
+      color: #d6f1ff;
+    }
+
+    .modal-sister .modal-tag {
+      background-color: #165a8a;
+      color: #d4fcff;
+    }
+
+    .close-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-icon-btn:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-title {
+      margin: 0 0 14px;
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .modal-text p {
+      margin: 0 0 14px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #e8f2ff;
+    }
+
+    .modal-text p:last-child {
+      margin-bottom: 0;
+      font-weight: 600;
+    }
+
+    .modal-footer-action {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .action-close-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (min-width: 600px) {
+      .action-close-btn {
+        width: auto;
+      }
+    }
+
+    .btn-dad {
+      background-color: #3b82f6;
+      color: #ffffff;
+    }
+    .btn-dad:hover {
+      background-color: #2563eb;
+    }
+
+    .btn-mom {
+      background-color: #38bdf8;
+      color: #06213d;
+    }
+    .btn-mom:hover {
+      background-color: #0ea5e9;
+      color: #ffffff;
+    }
+
+    .btn-sister {
+      background-color: #22d3ee;
+      color: #052536;
+    }
+    .btn-sister:hover {
+      background-color: #06b6d4;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- Шапка -->
+    <header class="header">
+      <span>С Новым годом!</span>
+      <span>Семейные поздравления</span>
+    </header>
+
+    <!-- Центральный блок с вопросом и тремя кнопками -->
+    <main class="main-card" aria-labelledby="main-question">
+      <div class="badge-top">Новогоднее поздравление</div>
+      <h1 id="main-question" class="question">Кто ты мне?</h1>
+      <p class="subtitle">Нажми на свой вариант, чтобы открыть поздравление с Новым годом.</p>
+
+      <div class="buttons-grid">
+        <!-- Кнопка Папа -->
+        <button type="button" class="choice-btn" data-role="dad" onclick="openModal('dad')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l3 6.5L22 9.5l-5 4.8L18.2 21 12 17.7 5.8 21 7 14.3l-5-4.8 7-1L12 2z"/>
+          </svg>
+          <span class="choice-title">Папа</span>
+          <span class="choice-hint">Дамир • 49 лет</span>
+        </button>
+
+        <!-- Кнопка Мама -->
+        <button type="button" class="choice-btn" data-role="mom" onclick="openModal('mom')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>
+          </svg>
+          <span class="choice-title">Мама</span>
+          <span class="choice-hint">Лена • 48 лет</span>
+        </button>
+
+        <!-- Кнопка Сестра -->
+        <button type="button" class="choice-btn" data-role="sister" onclick="openModal('sister')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/>
+          </svg>
+          <span class="choice-title">Сестра</span>
+          <span class="choice-hint">Любимая сестра</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="footer">
+      <span>С теплом и поздравлениями к Новому году</span>
+    </footer>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО №1: ПАПА (ДАМИР, 49 ЛЕТ) -->
+  <div id="modal-dad" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-dad" onclick="onBackdropClick(event, 'dad')">
+    <div class="modal-window modal-dad">
+      <div class="modal-header-row">
+        <span class="modal-tag">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M12 2l3 6.5L22 9.5l-5 4.8L18.2 21 12 17.7 5.8 21 7 14.3l-5-4.8 7-1L12 2z"/>
+          </svg>
+          Папа • Дамир, 49 лет
+        </span>
+        <button type="button" class="close-icon-btn" aria-label="Закрыть окно" onclick="closeModal('dad')">&times;</button>
+      </div>
+
+      <h2 id="title-dad" class="modal-title">С Новым годом, папа Дамир!</h2>
+      <div class="modal-text">
+        <p>Дорогой Дамир, в твои 49 лет поздравляю тебя с Новым годом! Желаю крепкого здоровья, бодрости, спокойствия и уверенности во всём.</p>
+        <p>Спасибо тебе за поддержку, мудрость и надёжное плечо. Пусть новый год принесёт удачу, хорошие новости, приятные встречи и исполнение всех задуманных планов.</p>
+        <p>С Новым годом, папа! Пусть в доме всегда будет тепло и благополучие.</p>
+      </div>
+
+      <div class="modal-footer-action">
+        <button type="button" class="action-close-btn btn-dad" onclick="closeModal('dad')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО №2: МАМА (ЛЕНА, 48 ЛЕТ) -->
+  <div id="modal-mom" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-mom" onclick="onBackdropClick(event, 'mom')">
+    <div class="modal-window modal-mom">
+      <div class="modal-header-row">
+        <span class="modal-tag">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>
+          </svg>
+          Мама • Лена, 48 лет
+        </span>
+        <button type="button" class="close-icon-btn" aria-label="Закрыть окно" onclick="closeModal('mom')">&times;</button>
+      </div>
+
+      <h2 id="title-mom" class="modal-title">С Новым годом, мама Лена!</h2>
+      <div class="modal-text">
+        <p>Любимая мама, Лена, в твои 48 лет от всей души поздравляю тебя с Новым годом! Пусть этот год подарит тебе крепкое здоровье, душевное спокойствие и радость.</p>
+        <p>Спасибо за твою заботу, доброту и тепло, которое ты даришь каждый день. Пусть в новом году будет побольше счастливых моментов, светлых дней и приятных сюрпризов.</p>
+        <p>С Новым годом, мамочка! Улыбайся чаще, мы тебя очень любим.</p>
+      </div>
+
+      <div class="modal-footer-action">
+        <button type="button" class="action-close-btn btn-mom" onclick="closeModal('mom')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО №3: СЕСТРА -->
+  <div id="modal-sister" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-sister" onclick="onBackdropClick(event, 'sister')">
+    <div class="modal-window modal-sister">
+      <div class="modal-header-row">
+        <span class="modal-tag">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/>
+          </svg>
+          Любимая сестра
+        </span>
+        <button type="button" class="close-icon-btn" aria-label="Закрыть окно" onclick="closeModal('sister')">&times;</button>
+      </div>
+
+      <h2 id="title-sister" class="modal-title">С Новым годом, любимая сестра!</h2>
+      <div class="modal-text">
+        <p>Любимая сестра, с Новым годом! Пусть наступающий год принесёт много ярких событий, вдохновения, отличного настроения и исполнения самых заветных желаний.</p>
+        <p>Желаю тебе лёгкости во всех делах, крутых идей, верных друзей рядом и поводов для искреннего смеха каждый день.</p>
+        <p>С Новым годом! Пусть всё задуманное обязательно сбудется.</p>
+      </div>
+
+      <div class="modal-footer-action">
+        <button type="button" class="action-close-btn btn-sister" onclick="closeModal('sister')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const modals = {
+        dad: document.getElementById('modal-dad'),
+        mom: document.getElementById('modal-mom'),
+        sister: document.getElementById('modal-sister')
+      };
+
+      let currentRole = null;
+
+      // Открытие выбранного окна
+      window.openModal = function (role) {
+        try {
+          if (!modals[role]) return;
+          if (currentRole && currentRole !== role && modals[currentRole]) {
+            modals[currentRole].classList.remove('is-open');
+          }
+          modals[role].classList.add('is-open');
+          currentRole = role;
+          document.body.style.overflow = 'hidden';
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+      // Закрытие окна и возврат фокуса на кнопку
+      window.closeModal = function (role) {
+        try {
+          const target = role || currentRole;
+          if (!target || !modals[target]) return;
+          modals[target].classList.remove('is-open');
+          document.body.style.overflow = '';
+
+          const btn = document.querySelector('button[data-role="' + target + '"]');
+          if (btn) btn.focus();
+
+          currentRole = null;
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+      // Закрытие по клику вне окна
+      window.onBackdropClick = function (event, role) {
+        if (event.target === modals[role]) {
+          closeModal(role);
+        }
+      };
+
+      // Закрытие по клавише Escape
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && currentRole) {
+          closeModal(currentRole);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
